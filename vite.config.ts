@@ -8,9 +8,7 @@ export default defineConfig({
     },
   },
 
-  nitro: {
-    preset: "node-server",
-  },
+  nitro: true,
 
   tanstackStart: {
     // Keep the existing SSR server entry.
