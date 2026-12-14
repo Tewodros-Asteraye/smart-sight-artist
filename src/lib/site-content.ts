@@ -1,7 +1,6 @@
 import birukPortrait from '@/assets/team/team-biruk.jpg';
 import dejenePortrait from '@/assets/team/team-dejene.svg';
 import tegenPortrait from '@/assets/team/team-tegen.svg';
-import samuelPortrait from '@/assets/team/team-samuel.svg';
 import esubalewPortrait from '@/assets/team/team-esubalew.svg';
 import abebePortrait from '@/assets/team/team-abebe.svg';
 import habibPortrait from '@/assets/team/team-habib.svg';
@@ -75,20 +74,18 @@ export const pages: Record<string, ContentPage> = {
     {title:'Draft notice',body:'This privacy notice is a website draft and should be reviewed against current Ethiopian legal requirements and the company’s actual data-handling practices before final publication.'}]}
 };
 export const team = [
- ['Dr Biruk Alemu','Chief Executive Officer','Provides overall leadership for company strategy, partnerships, project development, investment engagement, and growth.'],
- ['Dr Dejene Girma','Climate Mitigation, Renewable Energy and Carbon Market Finance','Leads climate mitigation, renewable energy, carbon market development, climate finance, and low emission investment solutions.'],
- ['Dr Tegen Cherinet','Senior Expert, Climate Smart Agriculture','Leads climate smart agriculture solutions focused on resilient production, improved resource use, sustainable livestock and crop systems, and climate adaptation.'],
- ['Dr Samuel Ayalew','Artificial Intelligence Expert','Leads applications of artificial intelligence for climate analytics, intelligent decision support, digital agriculture, and advanced MRV systems.'],
- ['Dr Esubalew Ayalew','Economist','Leads economic analysis, business modelling, investment assessment, financial feasibility, and evaluation of development outcomes.'],
- ['Dr Abebe Bayu','Accounting and Finance','Leads accounting, budgeting, financial management, financial controls, and corporate finance functions.'],
- ['Mr Habib Ibrahim','Lead, Digital Automation and IoT for MRV','Leads sensor integration, connected monitoring systems, automated data collection, IoT infrastructure, and field to digital data flows for MRV.'],
- ['Mr Abiy Kebede','Digital Intelligence and Data Analytics','Leads data architecture, analytics, dashboards, digital intelligence, and transformation of climate and project data into decision ready informations.']
+  ['Dr Biruk Alemu','Chief Executive Officer','Provides overall leadership for company strategy, partnerships, project development, investment engagement, and growth.'],
+  ['Dr Dejene Girma','Climate Mitigation, Renewable Energy and Carbon Market Finance','Leads climate mitigation, renewable energy, carbon market development, climate finance, and low emission investment solutions.'],
+  ['Dr Tegen Cherinet','Senior Expert, Climate Smart Agriculture','Leads climate smart agriculture solutions focused on resilient production, improved resource use, sustainable livestock and crop systems, and climate adaptation.'],
+  ['Dr Esubalew Ayalew','Economist','Leads economic analysis, business modelling, investment assessment, financial feasibility, and evaluation of development outcomes.'],
+  ['Dr Abebe Bayu','Accounting and Finance','Leads accounting, budgeting, financial management, financial controls, and corporate finance functions.'],
+  ['Mr Habib Ibrahim','Lead, Digital Automation and IoT for MRV','Leads sensor integration, connected monitoring systems, automated data collection, IoT infrastructure, and field to digital data flows for MRV.'],
+  ['Mr Abiy Kebede','Digital Intelligence and Data Analytics','Leads data architecture, analytics, dashboards, digital intelligence, and transformation of climate and project data into decision ready informations.']
 ];
 export const teamPortraits: Record<string, string> = {
   'Dr Biruk Alemu': birukPortrait,
   'Dr Dejene Girma': dejenePortrait,
   'Dr Tegen Cherinet': tegenPortrait,
-  'Dr Samuel Ayalew': samuelPortrait,
   'Dr Esubalew Ayalew': esubalewPortrait,
   'Dr Abebe Bayu': abebePortrait,
   'Mr Habib Ibrahim': habibPortrait,
