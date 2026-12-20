@@ -18,6 +18,6 @@ describe("App routing", () => {
 
   it("uses the dedicated premium about component on /about", () => {
     expect(AboutRoute.options.component).toBeDefined();
-    expect(AboutRoute.options.component.name).toBe("AboutPage");
+    expect(AboutRoute.options.component?.name).toBe("AboutPage");
   });
 });

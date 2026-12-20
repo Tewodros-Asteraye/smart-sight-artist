@@ -390,9 +390,9 @@ export function CarbonMarketsPage() {
               ))}
             </div>
             <div className="finance-stage-detail" aria-live="polite">
-              <span>ASSESSMENT STAGE / {financeStages[activeStage][0]}</span>
-              <h3>{financeStages[activeStage][1]}</h3>
-              <p>{financeStages[activeStage][2]}</p>
+              <span>ASSESSMENT STAGE / {financeStages[activeStage]?.[0]}</span>
+              <h3>{financeStages[activeStage]?.[1]}</h3>
+              <p>{financeStages[activeStage]?.[2]}</p>
               <div>
                 <CircleDollarSign />
                 <span>
@@ -938,7 +938,7 @@ export function PartnersEngagementPage() {
               <br />
               solutions
             </strong>
-            <p>{ecosystem[activeEcosystem][1]}</p>
+            <p>{ecosystem[activeEcosystem]?.[1]}</p>
           </div>
         </div>
       </section>
@@ -967,8 +967,8 @@ export function PartnersEngagementPage() {
             </div>
             <article className="organization-detail" aria-live="polite">
               <span>ENGAGEMENT FOCUS / 0{activeOrganization + 1}</span>
-              <h3>{organizations[activeOrganization][0]}</h3>
-              <p>{organizations[activeOrganization][1]}</p>
+              <h3>{organizations[activeOrganization]?.[0]}</h3>
+              <p>{organizations[activeOrganization]?.[1]}</p>
               <small>
                 Collaboration focus described in official company content; relationship status is
                 not implied.
@@ -1149,8 +1149,8 @@ export function ImpactPrioritiesPage() {
             </div>
             <div className="impact-detail" aria-live="polite">
               <span>PRIORITY / {String(activeImpact + 1).padStart(2, "0")} OF 11</span>
-              <h3>{impactAreas[activeImpact][0]}</h3>
-              <p>{impactAreas[activeImpact][1]}</p>
+              <h3>{impactAreas[activeImpact]?.[0]}</h3>
+              <p>{impactAreas[activeImpact]?.[1]}</p>
               <div className="impact-qualifier">
                 <Check /> Potential contribution · project-specific · no measured outcome implied
               </div>
@@ -1245,8 +1245,8 @@ export function ImpactPrioritiesPage() {
           </div>
           <div className="impact-transition-detail" aria-live="polite">
             <span>RESULTS CHAIN / {String(activeTransition + 1).padStart(2, "0")}</span>
-            <h3>{transitions[activeTransition][0]}</h3>
-            <p>{transitions[activeTransition][1]}</p>
+            <h3>{transitions[activeTransition]?.[0]}</h3>
+            <p>{transitions[activeTransition]?.[1]}</p>
           </div>
         </div>
       </section>

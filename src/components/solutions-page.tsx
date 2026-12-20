@@ -450,7 +450,6 @@ function StoryVisual({ id, flow }: { id: string; flow: string[] }) {
 export function SolutionsPage() {
   const [activeSolution, setActiveSolution] = useState(0);
   const active = solutions[activeSolution] ?? solutions[0]!;
-
   const selectAndScroll = (index: number, id: string) => {
     setActiveSolution(index);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

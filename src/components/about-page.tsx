@@ -541,7 +541,7 @@ export function AboutPage() {
           </div>
           <div className="about-team-grid-pro">
             {team.map(([name, role, description]) => {
-              const portrait = teamPortraits[name];
+              const portrait = name ? teamPortraits[name] : undefined;
               return (
                 <article className="about-team-card" key={name}>
                   {portrait && (

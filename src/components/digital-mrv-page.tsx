@@ -1140,7 +1140,7 @@ export function DigitalMrvPage() {
                   <p>{body}</p>
                 </div>
                 <div className="dmrv-layer-tags">
-                  {body.split(" · ").map((tag) => (
+                  {(body ?? "").split(" · ").map((tag) => (
                     <small key={tag}>{tag}</small>
                   ))}
                 </div>

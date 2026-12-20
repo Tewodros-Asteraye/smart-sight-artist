@@ -52,8 +52,8 @@ export async function deliverContactInquiry(
   options: DeliveryOptions = {},
 ) {
   const serverEnv = readServerEnvironment();
-  const apiKey = options.apiKey ?? serverEnv?.RESEND_API_KEY;
-  const fromEmail = options.fromEmail ?? serverEnv?.RESEND_FROM_EMAIL;
+  const apiKey = options.apiKey ?? serverEnv?.["RESEND_API_KEY"];
+  const fromEmail = options.fromEmail ?? serverEnv?.["RESEND_FROM_EMAIL"];
   const fetcher = options.fetcher ?? fetch;
   const now = options.now ?? Date.now();
 

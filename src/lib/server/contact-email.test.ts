@@ -27,7 +27,9 @@ describe("deliverContactInquiry", () => {
       now: 100_000,
     });
 
-    const [, request] = fetcher.mock.calls[0];
+    const call = fetcher.mock.calls[0];
+    if (!call) throw new Error("Expected the email provider to be called");
+    const [, request] = call;
     const body = JSON.parse(String(request?.body)) as {
       to: string[];
       reply_to: string;
