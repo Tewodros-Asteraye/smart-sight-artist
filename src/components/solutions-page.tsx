@@ -224,7 +224,7 @@ function StoryVisual({ id, flow }: { id: string; flow: string[] }) {
 
 export function SolutionsPage() {
   const [activeSolution, setActiveSolution] = useState(0);
-  const active = solutions[activeSolution];
+  const active = solutions[activeSolution] ?? solutions[0]!;
 
   return (
     <main className="solutions-page">

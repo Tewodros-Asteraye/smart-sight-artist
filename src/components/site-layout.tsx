@@ -198,7 +198,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Africa Climate Actions PLC. All rights reserved.Commercial Registration No. NL/AA/2/0025481/2015 · TIN 0083655879.</span>
+          <span>© 2026 Africa Climate Actions PLC. All rights reserved. Commercial Registration No. NL/AA/2/0025481/2015 · TIN 0083655879.</span>
           <div className="footer-bottom-links">
             <span>People · Partnerships · Resilient Africa</span>
             <Link to="/privacy">Privacy Policy</Link>

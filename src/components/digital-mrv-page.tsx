@@ -296,7 +296,7 @@ function DashboardMockup() {
 export function DigitalMrvPage() {
   const [activeNode, setActiveNode] = useState(0);
   const [activePipeline, setActivePipeline] = useState(0);
-  const [activeSector, setActiveSector] = useState(dataDomains[0]);
+  const [activeSector, setActiveSector] = useState(dataDomains[0] ?? "");
   const [activeTrace, setActiveTrace] = useState(0);
   const [activeFuri, setActiveFuri] = useState(0);
   const [demoStage, setDemoStage] = useState(-1);
@@ -1070,7 +1070,7 @@ export function DigitalMrvPage() {
               <span>ILLUSTRATIVE DATA AREAS</span>
               <h3>{activeSector}</h3>
               <div>
-                {sectorExamples[activeSector].map((item) => (
+                {(sectorExamples[activeSector] ?? []).map((item) => (
                   <p key={item}>
                     <Check />
                     {item}
@@ -1164,7 +1164,7 @@ export function DigitalMrvPage() {
                   <p>{body}</p>
                 </div>
                 <div className="dmrv-layer-tags">
-                  {body.split(" · ").map((tag) => (
+                  {(body ?? "").split(" · ").map((tag) => (
                     <small key={tag}>{tag}</small>
                   ))}
                 </div>

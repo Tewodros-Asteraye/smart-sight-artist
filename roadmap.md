@@ -5,3 +5,6 @@
 - [x] Homepage refinement: transparent logo, 6 services, circular ring, MRV dashboard, partners
 - [x] Partner logos in homepage partners grid
 - [x] Favicon from transparent navigation logo
+- [ ] Apply flagship visual treatments across all existing pages without rewriting content.
+- [ ] Improve project map fitting, marker spacing, and click-to-focus details.
+- [ ] Fix preview errors and verify all routes at desktop and mobile sizes.
