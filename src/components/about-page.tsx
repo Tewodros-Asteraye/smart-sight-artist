@@ -35,6 +35,7 @@ import { team, teamPortraits } from '@/lib/site-content';
 import { media, mediaAlt } from '@/lib/media';
 import { Button } from '@/components/ui/button';
 import { AfricaOutlineMap } from '@/components/AfricaOutlineMap';
+import { PartnersGrid } from '@/components/home-sections';
 import partnerMoa from '@/assets/partner-moa.png';
 import partnerMopd from '@/assets/partner-mopd.png';
 import partnerWsu from '@/assets/partner-wsu.jpg';
@@ -589,21 +590,7 @@ export function AboutPage() {
               </span>
             ))}
           </div>
-          <div className="about-partners-grid">
-            {partnerLogos.map((p) => (
-              <figure key={p.name} className="about-partner-card">
-                <div className="about-partner-img-wrap">
-                  <img
-                    src={p.src}
-                    alt={`${p.name} logo`}
-                    loading="lazy"
-                    className={p.round ? 'logo-round-mask' : ''}
-                  />
-                </div>
-                <figcaption>{p.name}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <PartnersGrid />
         </div>
       </section>
 

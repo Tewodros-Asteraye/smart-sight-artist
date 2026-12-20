@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Sun, Sprout, Coins, Radio, Briefcase, Recycle, Activity, Gauge, Flag, MapPin, Cpu } from 'lucide-react';
+import { ArrowRight, Sun, Sprout, Coins, Radio, Briefcase, Recycle, Activity, Gauge, Flag, MapPin, Cpu, Pause, Play } from 'lucide-react';
 import { cycleSteps, pages } from '@/lib/site-content';
 import { media } from '@/lib/media';
 import droneSurvey from '@/assets/projects/geospatial-drone-survey.webp';
@@ -239,26 +239,52 @@ const partnerLogos: Record<string, string> = {
 };
 
 export function PartnersGrid() {
+  const [paused, setPaused] = useState(false);
   const list = (pages['partners']?.sections ?? []).map((p) => p.title);
+
   return (
-    <div className="marquee" aria-label="Partner organisations">
-      <ul className="sr-only">
-        {list.map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-      <div className="marquee-track" aria-hidden="true">
-        {[...list, ...list].map((t, i) => (
-          <div className="marquee-item" key={i}>
-            <img
-              src={partnerLogos[t]}
-              alt=""
-              loading="lazy"
-              className={t === 'Wolaita Sodo University' ? 'logo-round-mask' : ''}
-            />
-            <span>{t}</span>
-          </div>
-        ))}
+    <div
+      className={`marquee-shell${paused ? ' is-paused' : ''}`}
+      role="region"
+      aria-label="Partnerships and engagement institution logos"
+    >
+      <div className="marquee-controls">
+        <button
+          type="button"
+          className="marquee-toggle"
+          onClick={() => setPaused((prev) => !prev)}
+          aria-pressed={paused}
+          aria-label={paused ? 'Play logo marquee' : 'Pause logo marquee'}
+        >
+          {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+          <span>{paused ? 'Play' : 'Pause'}</span>
+        </button>
+      </div>
+
+      <div className="marquee">
+        <div className="marquee-track">
+          {[0, 1].map((copyIdx) => (
+            <div
+              key={copyIdx}
+              className="marquee-group"
+              aria-hidden={copyIdx === 1 ? true : undefined}
+            >
+              {list.map((t) => (
+                <div className="marquee-item" key={`${copyIdx}-${t}`}>
+                  <div className="marquee-logo-wrap">
+                    <img
+                      src={partnerLogos[t]}
+                      alt={copyIdx === 0 ? `${t} logo` : ''}
+                      loading="lazy"
+                      className={t === 'Wolaita Sodo University' ? 'logo-round-mask' : ''}
+                    />
+                  </div>
+                  <span>{t}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
