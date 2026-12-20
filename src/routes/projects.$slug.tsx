@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronLeft,
   ChevronRight,
   Cpu,
   Globe,
@@ -14,6 +15,7 @@ import {
   MapPin,
   ShieldCheck,
   Sparkles,
+  X,
 } from 'lucide-react';
 import { getProject, activeProjects, type ActiveProject } from '@/lib/projects-content';
 import { Button } from '@/components/ui/button';
@@ -49,23 +51,53 @@ export const Route = createFileRoute('/projects/$slug')({
 function ProjectDetailPage() {
   const project = Route.useLoaderData();
   const otherProjects = activeProjects.filter((p) => p.slug !== project.slug);
+  const [lightboxIndex, setLightboxIndex] = React.useState<number | null>(null);
+
+  React.useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (event.key === 'ArrowRight') {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % project.gallery.length,
+        );
+      } else if (event.key === 'ArrowLeft') {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev - 1 + project.gallery.length) % project.gallery.length,
+        );
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [lightboxIndex, project.gallery.length]);
+
+  const activeLightboxImage =
+    lightboxIndex !== null ? project.gallery[lightboxIndex] : undefined;
 
   return (
     <main className="project-detail-root">
       {/* Detail Header Banner */}
-      <section className="page-banner project-detail-banner">
+      <section className="page-banner project-detail-banner pt-28 sm:pt-32 lg:pt-40 pb-12 sm:pb-14">
         <div className="shell">
-          <div className="breadcrumb">
-            <Link to="/">Home</Link>
-            <ChevronRight className="w-3 h-3" />
-            <Link to="/projects">Projects</Link>
-            <ChevronRight className="w-3 h-3" />
-            <span>{project.title}</span>
-          </div>
+          <div className="project-detail-top-stack flex flex-col items-start gap-3">
+            <nav className="breadcrumb project-detail-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <ChevronRight className="w-3 h-3 flex-shrink-0" />
+              <Link to="/projects">Projects</Link>
+              <ChevronRight className="w-3 h-3 flex-shrink-0" />
+              <span>{project.title}</span>
+            </nav>
 
-          <div className="project-detail-header-meta">
-            <span className="project-detail-badge">Project {project.index}</span>
-            <span className="project-status-badge">{project.status}</span>
+            <div className="project-detail-header-meta flex flex-wrap items-center gap-2.5">
+              <span className="project-detail-badge whitespace-nowrap">Project {project.index}</span>
+              <span className="project-status-badge whitespace-nowrap">{project.status}</span>
+            </div>
           </div>
 
           <h1>{project.title}</h1>
@@ -82,9 +114,9 @@ function ProjectDetailPage() {
 
       {/* Main Content & Sidebar Grid */}
       <section className="section project-detail-body">
-        <div className="shell project-detail-grid">
+        <div className="shell project-detail-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Main Column */}
-          <div className="project-detail-main">
+          <div className="project-detail-main lg:col-span-8 flex flex-col gap-6 min-w-0">
             {/* 1. Project Overview */}
             <article className="content-section" id="project-overview">
               <div className="section-header-row">
@@ -103,7 +135,7 @@ function ProjectDetailPage() {
               <p>
                 <strong>Geographic Area:</strong> {project.location}.
               </p>
-              <div className="location-coordinates-box">
+              <div className="location-coordinates-box grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="coord-item">
                   <span className="coord-label">Latitude</span>
                   <span className="coord-val">{project.coordinates.lat.toFixed(4)}° N</span>
@@ -260,14 +292,37 @@ function ProjectDetailPage() {
                 <h2>Project photo gallery</h2>
               </div>
               <p className="gallery-intro">
-                Visual context highlighting technical processes, agronomic systems, and operational environments.
+                {project.isRealFieldPhotography
+                  ? 'Real field photography documenting fixed-dome biodigester construction, masonry, and on-site technical inspections. Select any photo to view full frame.'
+                  : 'Visual context highlighting technical processes, agronomic systems, and operational environments.'}
               </p>
-              <div className="project-gallery-grid">
+              <div
+                className={`project-gallery-grid grid gap-4 ${
+                  project.gallery.length >= 6
+                    ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+                    : 'grid-cols-1 sm:grid-cols-2'
+                }`}
+              >
                 {project.gallery.map((img, i) => (
-                  <figure className="gallery-item" key={i}>
-                    <div className="gallery-image-wrap">
-                      <img src={img.src} alt={img.alt} loading="lazy" />
-                    </div>
+                  <figure className="gallery-item" key={`${img.alt}-${i}`}>
+                    <button
+                      type="button"
+                      className="gallery-image-wrap aspect-[16/10]"
+                      onClick={() => setLightboxIndex(i)}
+                      aria-label={`Open full view: ${img.alt}`}
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-top"
+                        style={
+                          img.objectPosition
+                            ? { objectPosition: img.objectPosition }
+                            : undefined
+                        }
+                      />
+                    </button>
                     <figcaption className="gallery-caption">
                       <strong>{img.alt}</strong> — {img.caption}
                     </figcaption>
@@ -275,8 +330,17 @@ function ProjectDetailPage() {
                 ))}
               </div>
               <p className="gallery-disclosure">
-                <em>Notice:</em> Photographs are illustrative stock images representing technical and environmental
-                contexts, downloaded under commercial license with full provenance retained.
+                {project.galleryNotice ? (
+                  <>
+                    <em>Field documentation:</em> {project.galleryNotice}
+                  </>
+                ) : (
+                  <>
+                    <em>Notice:</em> Photographs are illustrative stock images representing
+                    technical and environmental contexts, downloaded under commercial license with
+                    full provenance retained.
+                  </>
+                )}
               </p>
             </article>
 
@@ -317,10 +381,27 @@ function ProjectDetailPage() {
           </div>
 
           {/* Sticky Sidebar */}
-          <aside className="project-detail-side">
+          <aside className="project-detail-side lg:col-span-4 lg:sticky lg:top-28 self-start flex flex-col gap-5 min-w-0">
             {/* Primary Featured Photo */}
             <figure className="page-photo project-side-photo">
-              <img src={project.heroImage.src} alt={project.heroImage.alt} loading="lazy" />
+              <button
+                type="button"
+                className="project-side-photo-btn aspect-[16/10]"
+                onClick={() => setLightboxIndex(0)}
+                aria-label={`Open full view: ${project.heroImage.alt}`}
+              >
+                <img
+                  src={project.heroImage.src}
+                  alt={project.heroImage.alt}
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top"
+                  style={
+                    project.heroImage.objectPosition
+                      ? { objectPosition: project.heroImage.objectPosition }
+                      : undefined
+                  }
+                />
+              </button>
               <figcaption className="image-caption">{project.heroImage.caption}</figcaption>
             </figure>
 
@@ -392,15 +473,25 @@ function ProjectDetailPage() {
             </Button>
           </div>
 
-          <div className="related-projects-grid">
+          <div className="related-projects-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {otherProjects.slice(0, 4).map((related) => (
-              <div className="related-project-card" key={related.slug}>
+              <div className="related-project-card flex flex-col h-full" key={related.slug}>
                 <Link
                   to="/projects/$slug"
                   params={{ slug: related.slug }}
-                  className="related-project-media"
+                  className="related-project-media aspect-[16/10]"
                 >
-                  <img src={related.heroImage.src} alt={related.heroImage.alt} loading="lazy" />
+                  <img
+                    src={related.heroImage.src}
+                    alt={related.heroImage.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover object-top"
+                    style={
+                      related.heroImage.objectPosition
+                        ? { objectPosition: related.heroImage.objectPosition }
+                        : undefined
+                    }
+                  />
                   <span className="related-status">{related.status}</span>
                 </Link>
                 <div className="related-project-body">
@@ -427,6 +518,62 @@ function ProjectDetailPage() {
           </div>
         </div>
       </section>
+
+      {activeLightboxImage && lightboxIndex !== null && (
+        <div
+          className="photo-lightbox-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo ${lightboxIndex + 1} of ${project.gallery.length}: ${activeLightboxImage.alt}`}
+          onClick={() => setLightboxIndex(null)}
+        >
+          <div className="photo-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="photo-lightbox-close"
+              onClick={() => setLightboxIndex(null)}
+              aria-label="Close photo viewer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="photo-lightbox-stage">
+              {project.gallery.length > 1 && (
+                <button
+                  type="button"
+                  className="photo-lightbox-nav is-prev"
+                  onClick={() =>
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + project.gallery.length) % project.gallery.length,
+                    )
+                  }
+                  aria-label="Previous photo"
+                >
+                  <ChevronLeft className="w-6 h-6" />
+                </button>
+              )}
+              <img src={activeLightboxImage.src} alt={activeLightboxImage.alt} />
+              {project.gallery.length > 1 && (
+                <button
+                  type="button"
+                  className="photo-lightbox-nav is-next"
+                  onClick={() => setLightboxIndex((lightboxIndex + 1) % project.gallery.length)}
+                  aria-label="Next photo"
+                >
+                  <ChevronRight className="w-6 h-6" />
+                </button>
+              )}
+            </div>
+            <div className="photo-lightbox-caption">
+              <span className="photo-lightbox-counter">
+                {lightboxIndex + 1} / {project.gallery.length}
+              </span>
+              <p>
+                <strong>{activeLightboxImage.alt}</strong> — {activeLightboxImage.caption}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -1,3 +1,19 @@
+import biogasReal01Cover from '@/assets/projects/real-biogas/biogas-01-cover-horizon.jpg';
+import biogasReal02Plastered from '@/assets/projects/real-biogas/biogas-02-plastered-dome-review.jpg';
+import biogasReal03Masonry from '@/assets/projects/real-biogas/biogas-03-chamber-masonry.jpg';
+import biogasReal04Supervision from '@/assets/projects/real-biogas/biogas-04-team-supervision.jpg';
+import biogasReal05OpeningCheck from '@/assets/projects/real-biogas/biogas-05-dome-opening-check.jpg';
+import biogasReal06DepthScale from '@/assets/projects/real-biogas/biogas-06-chamber-depth-scale.jpg';
+import biogasReal07SiteBricks from '@/assets/projects/real-biogas/biogas-07-site-bricks-agroforestry.jpg';
+import biogasReal08Alignment from '@/assets/projects/real-biogas/biogas-08-dome-chamber-alignment.jpg';
+import biogasReal09Discussion from '@/assets/projects/real-biogas/biogas-09-technical-discussion.jpg';
+import biogasReal10RimCheck from '@/assets/projects/real-biogas/biogas-10-dome-rim-inspection.jpg';
+import biogasReal11PitExcavation from '@/assets/projects/real-biogas/biogas-11-pit-excavation.jpg';
+import biogasReal12PitProgress from '@/assets/projects/real-biogas/biogas-12-pit-excavation-progress.jpg';
+import biogasReal13BrickCuring from '@/assets/projects/real-biogas/biogas-13-brick-curing-inspection.jpg';
+import biogasReal14CommunityReview from '@/assets/projects/real-biogas/biogas-14-community-pit-review.jpg';
+import biogasReal15HomesteadSite from '@/assets/projects/real-biogas/biogas-15-homestead-site-inspection.jpg';
+import biogasReal16DomeMasonry from '@/assets/projects/real-biogas/biogas-16-dome-masonry-construction.jpg';
 import ethiopiaCattle from '@/assets/projects/ethiopia-cattle.webp';
 import biogasCleanCooking from '@/assets/projects/biogas-clean-cooking.webp';
 import soilCrops from '@/assets/projects/soil-crops.webp';
@@ -20,6 +36,8 @@ export type GalleryImage = {
   src: string;
   alt: string;
   caption: string;
+  objectPosition?: string;
+  isRealField?: boolean;
 };
 
 export type ProjectCoordinates = {
@@ -38,10 +56,13 @@ export type ActiveProject = {
   status: string;
   summary: string;
   focusAreas: string[];
+  isRealFieldPhotography?: boolean;
+  galleryNotice?: string;
   heroImage: {
     src: string;
     alt: string;
     caption: string;
+    objectPosition?: string;
   };
   gallery: GalleryImage[];
   coordinates: ProjectCoordinates;
@@ -81,26 +102,144 @@ export const activeProjects: ActiveProject[] = [
       'Circular bioeconomy',
       'Climate mitigation',
     ],
+    isRealFieldPhotography: true,
+    galleryNotice:
+      'Real field photography captured on site by the Africa Climate Actions PLC team during fixed-dome biodigester construction and technical inspection in Ethiopia.',
     heroImage: {
-      src: ethiopiaCattle,
-      alt: 'Cattle herd in rural Ethiopia',
-      caption: 'Illustrative photograph: cattle husbandry in Ethiopia. Feedstock foundation for household biodigestion.',
+      src: biogasReal01Cover,
+      alt: 'Completed fixed-dome biodigester and brick expansion chamber in Ethiopia',
+      caption:
+        'Real field photography: Completed fixed-dome biodigester and brick expansion chamber overlooking farmland in Ethiopia.',
+      objectPosition: 'center 34%',
     },
     gallery: [
       {
-        src: ethiopiaCattle,
-        alt: 'Smallholder cattle in Ethiopia',
-        caption: 'Livestock manure is collected daily to supply household anaerobic digesters.',
+        src: biogasReal01Cover,
+        alt: 'Fixed-dome biodigester overlooking farmland',
+        caption:
+          'Real field photography: Completed fixed-dome biodigester and brick expansion chamber overlooking farmland in Ethiopia.',
+        objectPosition: 'center 34%',
+        isRealField: true,
       },
       {
-        src: biogasCleanCooking,
-        alt: 'Clean cooking flame from biogas',
-        caption: 'Biogas provides smokeless, renewable household cooking energy, replacing firewood.',
+        src: biogasReal16DomeMasonry,
+        alt: 'Fixed-dome biodigester masonry under construction',
+        caption:
+          'Real field photography: Local mason constructing the curved biodigester dome shell using counterweight bricks, with inlet pipes and vaulted outlet tunnel in place.',
+        objectPosition: 'center 28%',
+        isRealField: true,
       },
       {
-        src: soilCrops,
-        alt: 'Young crops growing in nutrient-rich soil',
-        caption: 'Digestate is returned to farm soils as rich organic fertilizer for food crops and forage.',
+        src: biogasReal14CommunityReview,
+        alt: 'Community review at the excavated biodigester pit',
+        caption:
+          'Real field photography: Household and community members inspecting the excavated biodigester pit with the project lead.',
+        objectPosition: 'center 30%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal15HomesteadSite,
+        alt: 'Local stakeholders inspecting homestead digester pit',
+        caption:
+          'Real field photography: Local stakeholders reviewing pit depth and siting next to the household compound before masonry begins.',
+        objectPosition: 'center 32%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal11PitExcavation,
+        alt: 'Biodigester pit excavation in red soil',
+        caption:
+          'Real field photography: Manual excavation of the circular biodigester pit in red soil under shaded agroforestry cover.',
+        objectPosition: 'center 38%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal13BrickCuring,
+        alt: 'On-site inspection of curing bricks',
+        caption:
+          'Real field photography: Project supervisor inspecting locally molded bricks curing on site prior to dome and chamber masonry.',
+        objectPosition: 'center 32%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal12PitProgress,
+        alt: 'Ongoing biodigester pit excavation',
+        caption:
+          'Real field photography: Excavation work shaping the circular biodigester pit walls in preparation for construction.',
+        objectPosition: 'center 42%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal02Plastered,
+        alt: 'Plastered concrete biogas dome review',
+        caption:
+          'Real field photography: Smoothly plastered biogas dome and circular brick outlet chamber during field review.',
+        objectPosition: 'center 26%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal03Masonry,
+        alt: 'Circular brick expansion chamber inspection',
+        caption:
+          'Real field photography: Technical inspection of the circular brick expansion chamber masonry.',
+        objectPosition: 'center 36%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal04Supervision,
+        alt: 'Field supervision with local site staff',
+        caption:
+          'Real field photography: Field supervision and dome-opening inspection alongside local site staff.',
+        objectPosition: 'center 32%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal05OpeningCheck,
+        alt: 'Biodigester dome opening quality check',
+        caption:
+          'Real field photography: On-site quality check of the biodigester dome opening before sealing.',
+        objectPosition: 'center 38%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal06DepthScale,
+        alt: 'Expansion chamber depth and scale review',
+        caption:
+          'Real field photography: Depth and scale of the circular brick expansion chamber prior to final backfilling.',
+        objectPosition: 'center 38%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal07SiteBricks,
+        alt: 'Digester site with bricks and agroforestry',
+        caption:
+          'Real field photography: Fixed-dome digester site with stacked construction bricks and surrounding agroforestry.',
+        objectPosition: 'center 36%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal08Alignment,
+        alt: 'Dome and expansion chamber alignment',
+        caption:
+          'Real field photography: Straight-on alignment of the plastered biodigester dome and expansion chamber.',
+        objectPosition: 'center 32%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal09Discussion,
+        alt: 'On-site technical review of dome and chamber',
+        caption:
+          'Real field photography: On-site technical review of the plastered concrete dome and outlet chamber.',
+        objectPosition: 'center 28%',
+        isRealField: true,
+      },
+      {
+        src: biogasReal10RimCheck,
+        alt: 'Concrete dome rim inspection',
+        caption:
+          'Real field photography: Checking the concrete dome rim during construction inspection.',
+        objectPosition: 'center 38%',
+        isRealField: true,
       },
     ],
     coordinates: {

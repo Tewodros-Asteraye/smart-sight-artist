@@ -50,3 +50,22 @@ Official partner logos supplied by the client, used unchanged. Homepage logo is 
 
 ## Team portraits
 Official client-supplied executive portrait for Dr. Biruk Alemu (`src/assets/team/team-biruk.jpg`). Other team portraits are SVG avatar representations.
+
+## Real field photography — Circular Biogas, Digestate and Crop Production
+Client-supplied real field photographs captured on site by the Africa Climate Actions PLC team during fixed-dome biodigester construction and inspection in Ethiopia. Stored under `src/assets/projects/real-biogas/` and displayed without "illustrative" labels on Project 01 (`circular-biogas-digestate-crop-production`):
+- `biogas-01-cover-horizon.jpg` — Cover photo: Completed fixed-dome biodigester and brick expansion chamber overlooking farmland.
+- `biogas-02-plastered-dome-review.jpg` — Smoothly plastered biogas dome and circular brick outlet chamber during field review.
+- `biogas-03-chamber-masonry.jpg` — Technical inspection of the circular brick expansion chamber masonry.
+- `biogas-04-team-supervision.jpg` — Field supervision and dome-opening inspection alongside local site staff.
+- `biogas-05-dome-opening-check.jpg` — On-site quality check of the biodigester dome opening before sealing.
+- `biogas-06-chamber-depth-scale.jpg` — Depth and scale of the circular brick expansion chamber prior to final backfilling.
+- `biogas-07-site-bricks-agroforestry.jpg` — Fixed-dome digester site with stacked construction bricks and surrounding agroforestry.
+- `biogas-08-dome-chamber-alignment.jpg` — Straight-on alignment of the plastered biodigester dome and expansion chamber.
+- `biogas-09-technical-discussion.jpg` — On-site technical review of the plastered concrete dome and outlet chamber.
+- `biogas-10-dome-rim-inspection.jpg` — Checking the concrete dome rim during construction inspection.
+- `biogas-11-pit-excavation.jpg` — Manual excavation of the circular biodigester pit in red soil under shaded agroforestry cover.
+- `biogas-12-pit-excavation-progress.jpg` — Excavation work shaping the circular biodigester pit walls in preparation for construction.
+- `biogas-13-brick-curing-inspection.jpg` — Project supervisor inspecting locally molded bricks curing on site prior to masonry.
+- `biogas-14-community-pit-review.jpg` — Household and community members inspecting the excavated biodigester pit with the project lead.
+- `biogas-15-homestead-site-inspection.jpg` — Local stakeholders reviewing pit depth and siting next to the household compound.
+- `biogas-16-dome-masonry-construction.jpg` — Local mason constructing the curved biodigester dome shell using counterweight bricks, with inlet pipes and vaulted outlet tunnel.

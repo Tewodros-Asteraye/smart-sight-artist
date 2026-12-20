@@ -1,13 +1,12 @@
 import * as React from 'react';
 import { Link } from '@tanstack/react-router';
-import { Compass, ExternalLink, Info, MapPin, Maximize2, RotateCcw } from 'lucide-react';
+import { ArrowRight, Compass, Info, MapPin, RotateCcw, X } from 'lucide-react';
 import type { ActiveProject } from '@/lib/projects-content';
-import { Button } from '@/components/ui/button';
 
 export interface ProjectMapProps {
   projects: ActiveProject[];
   selectedSlug?: string;
-  onSelectProject?: (slug: string) => void;
+  onSelectProject?: (slug: string | undefined) => void;
   singleProjectMode?: boolean;
   className?: string;
   height?: string | number;
@@ -23,6 +22,7 @@ export function ProjectMap({
 }: ProjectMapProps) {
   const mapContainerRef = React.useRef<HTMLDivElement>(null);
   const mapInstanceRef = React.useRef<any>(null);
+  const leafletRef = React.useRef<any>(null);
   const markersRef = React.useRef<Record<string, any>>({});
   const [isClient, setIsClient] = React.useState(false);
   const [mapReady, setMapReady] = React.useState(false);
@@ -35,10 +35,15 @@ export function ProjectMap({
   }, []);
 
   React.useEffect(() => {
-    if (selectedSlug && selectedSlug !== activeSlug) {
-      setActiveSlug(selectedSlug);
-    }
-  }, [selectedSlug]);
+    setActiveSlug(
+      selectedSlug || (singleProjectMode && projects[0] ? projects[0].slug : undefined),
+    );
+  }, [selectedSlug, singleProjectMode, projects]);
+
+  const activeProject = React.useMemo(
+    () => projects.find((p) => p.slug === activeSlug),
+    [projects, activeSlug],
+  );
 
   // Initialize Leaflet client-side only
   React.useEffect(() => {
@@ -48,23 +53,23 @@ export function ProjectMap({
 
     async function initLeaflet() {
       try {
-        // Dynamically import Leaflet and its CSS to guarantee zero SSR issues
         const L = (await import('leaflet')).default;
         await import('leaflet/dist/leaflet.css');
 
         if (!isMounted || !mapContainerRef.current) return;
 
-        // If map was already initialized on this node, remove it
         if (mapInstanceRef.current) {
           mapInstanceRef.current.remove();
           mapInstanceRef.current = null;
         }
 
-        // Center on Ethiopia: ~8.5° N, 39.0° E
-        const defaultCenter: [number, number] = singleProjectMode && projects[0]
-          ? [projects[0].coordinates.lat, projects[0].coordinates.lng]
-          : [8.5, 38.8];
-        const defaultZoom = singleProjectMode ? 8 : 6.2;
+        leafletRef.current = L;
+
+        const defaultCenter: [number, number] =
+          singleProjectMode && projects[0]
+            ? [projects[0].coordinates.lat, projects[0].coordinates.lng]
+            : [8.35, 38.4];
+        const defaultZoom = singleProjectMode ? 8 : 6.4;
 
         const map = L.map(mapContainerRef.current, {
           center: defaultCenter,
@@ -75,7 +80,6 @@ export function ProjectMap({
           zoomControl: true,
         });
 
-        // Free OpenStreetMap standard tile layer
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 18,
           attribution:
@@ -84,7 +88,6 @@ export function ProjectMap({
 
         const markersMap: Record<string, any> = {};
 
-        // Custom HTML DivIcon for brand consistency
         projects.forEach((project) => {
           const isSelected = project.slug === activeSlug;
           const markerHtml = `
@@ -100,9 +103,9 @@ export function ProjectMap({
           const customIcon = L.divIcon({
             className: 'custom-leaflet-marker',
             html: markerHtml,
-            iconSize: [42, 42],
-            iconAnchor: [21, 38],
-            popupAnchor: [0, -38],
+            iconSize: [38, 38],
+            iconAnchor: [19, 19],
+            popupAnchor: [0, -22],
           });
 
           const marker = L.marker([project.coordinates.lat, project.coordinates.lng], {
@@ -110,29 +113,31 @@ export function ProjectMap({
             title: project.title,
           }).addTo(map);
 
-          // Rich popup content with brand styling and verified precision label
-          const popupContent = `
-            <div class="map-popup-card">
-              <div class="map-popup-eyebrow">Project ${project.index} · ${project.status}</div>
-              <h4 class="map-popup-title">${project.title}</h4>
-              <div class="map-popup-location">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                <span>${project.location}</span>
-              </div>
-              <div class="map-popup-precision">
-                <span class="precision-badge">📍 ${project.coordinates.precision}</span>
-              </div>
-              <p class="map-popup-desc">${project.summary}</p>
-              <div class="map-popup-actions">
-                <a href="/projects/${project.slug}" class="map-popup-btn">
-                  View Project Details <span>&rarr;</span>
-                </a>
-              </div>
+          const popupContent = singleProjectMode
+            ? `
+            <div class="map-pill-popup">
+              <span class="map-pill-dot" aria-hidden="true"></span>
+              <span class="map-pill-text">
+                <strong>Project ${project.index}</strong> · ${project.coordinates.label}
+              </span>
+            </div>
+          `
+            : `
+            <div class="map-pill-popup">
+              <span class="map-pill-dot" aria-hidden="true"></span>
+              <span class="map-pill-text">
+                <strong>${project.index}</strong> · ${project.coordinates.label}
+              </span>
+              <a href="/projects/${project.slug}" class="map-pill-link">View &rarr;</a>
             </div>
           `;
 
           marker.bindPopup(popupContent, {
-            maxWidth: 320,
+            maxWidth: 280,
+            minWidth: 120,
+            closeButton: false,
+            offset: [0, -18],
+            autoPanPadding: [24, 24],
             className: 'custom-leaflet-popup',
           });
 
@@ -146,20 +151,16 @@ export function ProjectMap({
 
         markersRef.current = markersMap;
         mapInstanceRef.current = map;
-        setMapReady(true);
 
-        // If an initial project is active, open its popup
-        if (activeSlug && markersMap[activeSlug]) {
-          setTimeout(() => {
-            if (isMounted && mapInstanceRef.current) {
-              const target = projects.find((p) => p.slug === activeSlug);
-              if (target) {
-                map.panTo([target.coordinates.lat, target.coordinates.lng]);
-                markersMap[activeSlug].openPopup();
-              }
-            }
-          }, 400);
+        // Auto-fit bounds to all Ethiopian projects so no pins clip off-screen
+        if (!singleProjectMode && projects.length > 1) {
+          const bounds = L.latLngBounds(
+            projects.map((p) => [p.coordinates.lat, p.coordinates.lng] as [number, number]),
+          );
+          map.fitBounds(bounds, { padding: [56, 56], maxZoom: 7.5 });
         }
+
+        setMapReady(true);
       } catch (err) {
         console.error('Error initializing map:', err);
       }
@@ -176,31 +177,51 @@ export function ProjectMap({
     };
   }, [isClient, projects, singleProjectMode]);
 
-  // Handle activeSlug changes programmatically (e.g. when card is clicked)
+  // Sync selected pin styling and flyTo when activeSlug changes
   React.useEffect(() => {
-    if (!mapReady || !mapInstanceRef.current || !activeSlug) return;
+    if (!mapReady || !mapInstanceRef.current) return;
+
+    Object.entries(markersRef.current).forEach(([slug, marker]) => {
+      const el = marker.getElement?.();
+      const wrapper = el?.querySelector('.custom-marker-wrapper');
+      if (wrapper) {
+        wrapper.classList.toggle('is-selected', slug === activeSlug);
+      }
+    });
+
+    if (!activeSlug) return;
     const marker = markersRef.current[activeSlug];
     const project = projects.find((p) => p.slug === activeSlug);
     if (marker && project) {
       mapInstanceRef.current.flyTo(
         [project.coordinates.lat, project.coordinates.lng],
         singleProjectMode ? 9 : 8.5,
-        { duration: 1.2 },
+        { duration: 0.9 },
       );
-      marker.openPopup();
+      if (singleProjectMode) {
+        marker.openPopup();
+      }
     }
   }, [activeSlug, mapReady, projects, singleProjectMode]);
 
   const handleResetView = () => {
+    setActiveSlug(undefined);
+    onSelectProject?.(undefined);
     if (!mapInstanceRef.current) return;
+    mapInstanceRef.current.closePopup();
     if (singleProjectMode && projects[0]) {
       mapInstanceRef.current.flyTo(
         [projects[0].coordinates.lat, projects[0].coordinates.lng],
         8,
-        { duration: 1 },
+        { duration: 0.9 },
       );
+    } else if (leafletRef.current && projects.length > 1) {
+      const bounds = leafletRef.current.latLngBounds(
+        projects.map((p) => [p.coordinates.lat, p.coordinates.lng] as [number, number]),
+      );
+      mapInstanceRef.current.flyToBounds(bounds, { padding: [56, 56], maxZoom: 7.5, duration: 0.9 });
     } else {
-      mapInstanceRef.current.flyTo([8.5, 38.8], 6.2, { duration: 1 });
+      mapInstanceRef.current.flyTo([8.35, 38.4], 6.4, { duration: 0.9 });
     }
   };
 
@@ -211,10 +232,10 @@ export function ProjectMap({
 
   return (
     <div className={`project-map-wrapper ${className}`}>
-      {/* Top map controls & quick selectors */}
+      {/* Top map controls */}
       <div className="project-map-header">
         <div className="project-map-title">
-          <Compass className="w-4 h-4 text-primary" />
+          <Compass className="w-4 h-4 text-[#84e34a]" />
           <span>
             {singleProjectMode
               ? 'Project Geographic Location'
@@ -234,16 +255,15 @@ export function ProjectMap({
         </div>
       </div>
 
-      {/* Multi-project selector tabs (only in portfolio overview mode) */}
+      {/* Multi-project selector pills */}
       {!singleProjectMode && projects.length > 1 && (
         <div className="project-map-tabs" role="tablist" aria-label="Select a project on the map">
           <button
             type="button"
+            role="tab"
+            aria-selected={!activeSlug}
             className={`project-map-tab ${!activeSlug ? 'is-active' : ''}`}
-            onClick={() => {
-              setActiveSlug(undefined);
-              handleResetView();
-            }}
+            onClick={handleResetView}
           >
             All Ethiopia ({projects.length})
           </button>
@@ -251,6 +271,8 @@ export function ProjectMap({
             <button
               key={p.slug}
               type="button"
+              role="tab"
+              aria-selected={activeSlug === p.slug}
               className={`project-map-tab ${activeSlug === p.slug ? 'is-active' : ''}`}
               onClick={() => handleFlyToProject(p.slug)}
             >
@@ -261,19 +283,56 @@ export function ProjectMap({
         </div>
       )}
 
-      {/* The Map Container */}
-      <div
-        ref={mapContainerRef}
-        className="project-map-canvas"
-        style={{ height: typeof height === 'number' ? `${height}px` : height }}
-      >
-        {!isClient && (
-          <div className="project-map-fallback">
-            <div className="fallback-inner">
-              <MapPin className="w-8 h-8 text-primary animate-bounce" />
-              <p>Loading interactive project map...</p>
+      {/* Map Canvas + Clean Selected Project Info Drawer */}
+      <div className="project-map-stage">
+        <div
+          ref={mapContainerRef}
+          className="project-map-canvas"
+          style={{ height: typeof height === 'number' ? `${height}px` : height }}
+        >
+          {!isClient && (
+            <div className="project-map-fallback">
+              <div className="fallback-inner">
+                <MapPin className="w-8 h-8 text-primary animate-bounce" />
+                <p>Loading interactive project map...</p>
+              </div>
             </div>
-          </div>
+          )}
+        </div>
+
+        {!singleProjectMode && activeProject && (
+          <aside className="project-map-drawer" aria-live="polite">
+            <div className="project-map-drawer-top">
+              <span className="project-map-drawer-meta">
+                Project {activeProject.index} · {activeProject.status}
+              </span>
+              <button
+                type="button"
+                className="project-map-drawer-close"
+                aria-label="Close project preview"
+                onClick={handleResetView}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <h3>{activeProject.title}</h3>
+            <div className="project-map-drawer-loc">
+              <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+              <span>{activeProject.location}</span>
+            </div>
+            <span className="precision-badge">📍 {activeProject.coordinates.precision}</span>
+            <p>{activeProject.summary}</p>
+            <div className="project-map-drawer-actions">
+              <Link
+                to="/projects/$slug"
+                params={{ slug: activeProject.slug }}
+                className="project-map-drawer-btn"
+              >
+                <span>Explore Project</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </aside>
         )}
       </div>
 
@@ -282,12 +341,12 @@ export function ProjectMap({
         <div className="precision-info">
           <Info className="w-3.5 h-3.5 text-primary flex-shrink-0" />
           <span>
-            <strong>Location Note:</strong> Markers indicate verified district, municipal, or regional landscape centers.
-            Where site-level coordinates are in active development or confidential, approximate regional markers are displayed.
+            <strong>Location Note:</strong> Markers indicate verified district, municipal, or
+            regional landscape centers. Where site-level coordinates are in active development or
+            confidential, approximate regional markers are displayed.
           </span>
         </div>
       </div>
     </div>
   );
 }
-

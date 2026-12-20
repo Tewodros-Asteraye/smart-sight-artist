@@ -25,6 +25,7 @@ import {
   Zap,
 } from "lucide-react";
 import { media, mediaAlt } from "@/lib/media";
+import { AfricaOutlineMap } from "@/components/AfricaOutlineMap";
 
 const ecosystemNodes = [
   {
@@ -296,7 +297,7 @@ function DashboardMockup() {
 export function DigitalMrvPage() {
   const [activeNode, setActiveNode] = useState(0);
   const [activePipeline, setActivePipeline] = useState(0);
-  const [activeSector, setActiveSector] = useState(dataDomains[0]);
+  const [activeSector, setActiveSector] = useState<string>(dataDomains[0] ?? "Agriculture");
   const [activeTrace, setActiveTrace] = useState(0);
   const [activeFuri, setActiveFuri] = useState(0);
   const [demoStage, setDemoStage] = useState(-1);
@@ -333,7 +334,7 @@ export function DigitalMrvPage() {
               </Link>
             </div>
             <div className="dmrv-hero-caption">
-              Representative satellite infrastructure in agricultural fields · 
+              Representative satellite infrastructure in agricultural fields
             </div>
           </div>
           <div
@@ -412,6 +413,11 @@ export function DigitalMrvPage() {
         <a className="dmrv-scroll-cue" href="#what-is-dmrv">
           Explore the system <ChevronRight />
         </a>
+        <div className="dmrv-hero-curve" aria-hidden="true">
+          <svg viewBox="0 0 1440 68" preserveAspectRatio="none">
+            <path d="M0,68 L0,42 Q720,-22 1440,42 L1440,68 Z" />
+          </svg>
+        </div>
       </section>
 
       <section className="section dmrv-definition" id="what-is-dmrv">
@@ -519,59 +525,29 @@ export function DigitalMrvPage() {
           </div>
           <div className="dmrv-ecosystem-layout">
             <div
-              className="dmrv-ecosystem-map"
-              aria-label="Interactive Digital MRV ecosystem diagram"
+              className="dmrv-ecosystem-cards"
+              role="group"
+              aria-label="Interactive Digital MRV ecosystem components"
             >
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="29" />
-                {ecosystemNodes.map((node, index) => {
-                  const angle = (index / ecosystemNodes.length) * Math.PI * 2 - Math.PI / 2;
-                  const isRelated =
-                    index === activeNode ||
-                    (index + 1) % ecosystemNodes.length === activeNode ||
-                    (index + ecosystemNodes.length - 1) % ecosystemNodes.length === activeNode;
-                  return (
-                    <line
-                      key={node.name}
-                      x1="50"
-                      y1="50"
-                      x2={50 + Math.cos(angle) * 45}
-                      y2={50 + Math.sin(angle) * 45}
-                      className={isRelated ? "is-related" : ""}
-                    />
-                  );
-                })}
-              </svg>
-              <div className="dmrv-ecosystem-center">
-                <Network />
-                <span>CONNECTED DATA</span>
-                <strong>
-                  Digital
-                  <br />
-                  MRV
-                </strong>
-              </div>
-              {ecosystemNodes.map(({ name, icon: Icon }, index) => {
-                const angle = (index / ecosystemNodes.length) * Math.PI * 2 - Math.PI / 2;
-                return (
-                  <button
-                    type="button"
-                    key={name}
-                    className={`dmrv-ecosystem-node dmrv-node-${index + 1}${activeNode === index ? " is-active" : ""}`}
-                    style={{
-                      left: `${50 + Math.cos(angle) * 42}%`,
-                      top: `${50 + Math.sin(angle) * 42}%`,
-                    }}
-                    onMouseEnter={() => setActiveNode(index)}
-                    onFocus={() => setActiveNode(index)}
-                    onClick={() => setActiveNode(index)}
-                    aria-pressed={activeNode === index}
-                  >
+              {ecosystemNodes.map(({ name, icon: Icon }, index) => (
+                <button
+                  type="button"
+                  key={name}
+                  className={`dmrv-eco-card${activeNode === index ? " is-active" : ""}`}
+                  onMouseEnter={() => setActiveNode(index)}
+                  onFocus={() => setActiveNode(index)}
+                  onClick={() => setActiveNode(index)}
+                  aria-pressed={activeNode === index}
+                >
+                  <span className="dmrv-eco-card-num">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="dmrv-eco-card-icon" aria-hidden="true">
                     <Icon />
-                    <span>{name}</span>
-                  </button>
-                );
-              })}
+                  </span>
+                  <span className="dmrv-eco-card-name">{name}</span>
+                </button>
+              ))}
             </div>
             <div className="dmrv-ecosystem-detail" aria-live="polite">
               <span>COMPONENT / {String(activeNode + 1).padStart(2, "0")} OF 12</span>
@@ -670,7 +646,7 @@ export function DigitalMrvPage() {
           <figure className="dmrv-field-photo">
             <img src={media.data} alt={mediaAlt.data} loading="lazy" decoding="async" />
             <figcaption>
-              Representative satellite infrastructure in agricultural fields · 
+              Representative satellite infrastructure in agricultural fields
             </figcaption>
             <span className="dmrv-image-index">FIELD CONTEXT / ILLUSTRATIVE</span>
           </figure>
@@ -1070,7 +1046,7 @@ export function DigitalMrvPage() {
               <span>ILLUSTRATIVE DATA AREAS</span>
               <h3>{activeSector}</h3>
               <div>
-                {sectorExamples[activeSector].map((item) => (
+                {(sectorExamples[activeSector] ?? []).map((item) => (
                   <p key={item}>
                     <Check />
                     {item}
@@ -1246,17 +1222,10 @@ export function DigitalMrvPage() {
       <section className="section dmrv-africa-section">
         <div className="shell dmrv-africa-layout">
           <div className="dmrv-africa-visual">
-            <svg
-              viewBox="0 0 260 300"
-              role="img"
-              aria-label="Illustrative outline of Africa without project pins or country coverage"
-            >
-              <path d="M82 11 111 18 128 12 146 25 169 28 182 47 205 57 215 76 234 88 226 110 239 126 222 145 217 168 199 183 194 207 177 221 167 245 155 276 140 291 127 268 122 242 106 223 100 201 83 189 73 168 57 153 46 134 31 123 39 104 28 87 45 72 46 53 62 43 67 27Z" />
-              <path
-                className="dmrv-africa-contour"
-                d="M82 11 111 18 128 12 146 25 169 28 182 47 205 57 215 76 234 88 226 110 239 126 222 145 217 168 199 183 194 207 177 221 167 245 155 276 140 291 127 268 122 242 106 223 100 201 83 189 73 168 57 153 46 134 31 123 39 104 28 87 45 72 46 53 62 43 67 27Z"
-              />
-            </svg>
+            <AfricaOutlineMap
+              variant="dmrv"
+              ariaLabel="Geographically accurate outline of Africa and Madagascar without project pins or country coverage"
+            />
             <span>No project pins or coverage data shown</span>
           </div>
           <div>

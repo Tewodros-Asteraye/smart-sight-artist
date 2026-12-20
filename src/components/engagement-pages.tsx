@@ -4,14 +4,21 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
   Check,
+  ChevronRight,
   CircleDollarSign,
+  Compass,
   Database,
   Handshake,
   Leaf,
+  Mail,
   MapPin,
+  MessageSquare,
   Network,
+  Phone,
   Sprout,
+  UserCheck,
   Users,
   Workflow,
   Zap,
@@ -231,7 +238,19 @@ function EditorialHero({
       <img src={media[image]} alt={imageAlt} fetchPriority="high" />
       <div className="engagement-hero-shade" />
       <div className="shell engagement-hero-content">
-        <div className="engagement-eyebrow">{eyebrow}</div>
+        <div className="engagement-hero-stack">
+          <nav className="proj-breadcrumb-plain" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <ChevronRight aria-hidden="true" />
+            <span>{eyebrow}</span>
+          </nav>
+          <div className="engagement-eyebrow">
+            <span className="eyebrow-leaf" aria-hidden="true">
+              <Leaf />
+            </span>
+            <span>{eyebrow}</span>
+          </div>
+        </div>
         <h1>{title}</h1>
         <p>{subtitle}</p>
         <div className="engagement-hero-actions">
@@ -242,7 +261,12 @@ function EditorialHero({
             Let’s talk <ArrowUpRight />
           </Link>
         </div>
-        <small>Illustrative stock photography · </small>
+        <small>Illustrative stock photography</small>
+      </div>
+      <div className="engagement-hero-curve" aria-hidden="true">
+        <svg viewBox="0 0 1440 68" preserveAspectRatio="none">
+          <path d="M0,68 L0,42 Q720,-22 1440,42 L1440,68 Z" />
+        </svg>
       </div>
     </section>
   );
@@ -1547,14 +1571,14 @@ export function WhyAfricaPage() {
   );
 }
 
-const inquiryTopics = [
-  "Climate Project Development",
-  "Carbon Markets & Climate Finance",
-  "Digital MRV & Climate Data",
-  "Renewable Energy & Biogas",
-  "Climate Business Models",
-  "Partnerships & Research",
-  "General Inquiry",
+const inquiryTopicMeta = [
+  { label: "Climate Project Development", icon: Compass },
+  { label: "Carbon Markets & Climate Finance", icon: CircleDollarSign },
+  { label: "Digital MRV & Climate Data", icon: Database },
+  { label: "Renewable Energy & Biogas", icon: Zap },
+  { label: "Climate Business Models", icon: Workflow },
+  { label: "Partnerships & Research", icon: Handshake },
+  { label: "General Inquiry", icon: MessageSquare },
 ];
 const projectStages = [
   "Early Idea",
@@ -1670,20 +1694,48 @@ export function LetsTalkPage() {
   return (
     <main className="engagement-page talk-page">
       <section className="talk-hero">
+        <img
+          src={media.landscape}
+          alt=""
+          aria-hidden="true"
+          className="talk-hero-bg"
+          fetchPriority="high"
+        />
+        <div className="talk-hero-scrim" aria-hidden="true" />
         <div className="shell talk-hero-layout">
           <div className="talk-hero-copy">
-            <div className="engagement-eyebrow engagement-eyebrow-green">Let’s talk</div>
+            <div className="engagement-hero-stack">
+              <nav className="proj-breadcrumb-plain" aria-label="Breadcrumb">
+                <Link to="/">Home</Link>
+                <ChevronRight aria-hidden="true" />
+                <span>Let’s talk</span>
+              </nav>
+              <div className="engagement-eyebrow talk-hero-eyebrow">
+                <span className="eyebrow-leaf" aria-hidden="true">
+                  <Leaf />
+                </span>
+                <span>Let’s talk</span>
+              </div>
+            </div>
             <h1>Let’s Build the Next Climate Solution Together.</h1>
             <p>
               Tell us about your climate challenge, project idea, business opportunity, research
               interest, or partnership proposal. Let’s explore the next practical step.
             </p>
             <div className="talk-contact-quick">
-              <a href="mailto:info@africaclimateactions.com">
-                info@africaclimateactions.com <ArrowUpRight />
+              <a href="mailto:info@africaclimateactions.com" className="talk-quick-pill">
+                <span className="talk-quick-icon" aria-hidden="true">
+                  <Mail />
+                </span>
+                <span>info@africaclimateactions.com</span>
+                <ArrowUpRight className="talk-quick-arrow" />
               </a>
-              <a href="tel:+251923275050">
-                +251 923 275 050 <ArrowUpRight />
+              <a href="tel:+251923275050" className="talk-quick-pill">
+                <span className="talk-quick-icon" aria-hidden="true">
+                  <Phone />
+                </span>
+                <span>+251 923 275 050</span>
+                <ArrowUpRight className="talk-quick-arrow" />
               </a>
             </div>
           </div>
@@ -1694,6 +1746,11 @@ export function LetsTalkPage() {
             </span>
           </div>
         </div>
+        <div className="engagement-hero-curve" aria-hidden="true">
+          <svg viewBox="0 0 1440 68" preserveAspectRatio="none">
+            <path d="M0,68 L0,42 Q720,-22 1440,42 L1440,68 Z" />
+          </svg>
+        </div>
       </section>
       <section className="section talk-form-section" id="contact-form">
         <div className="shell">
@@ -1703,7 +1760,7 @@ export function LetsTalkPage() {
             body="Choose a topic to personalize the inquiry form, then share the details you’re comfortable providing."
           />
           <div className="talk-topic-list" role="group" aria-label="Select an inquiry topic">
-            {inquiryTopics.map((item, index) => (
+            {inquiryTopicMeta.map(({ label: item, icon: Icon }, index) => (
               <button
                 key={item}
                 type="button"
@@ -1711,9 +1768,16 @@ export function LetsTalkPage() {
                 onClick={() => setTopic(item)}
                 aria-pressed={topic === item}
               >
-                <span>0{index + 1}</span>
-                <strong>{item}</strong>
-                <Check />
+                <span className="talk-topic-icon" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="talk-topic-text">
+                  <em>0{index + 1}</em>
+                  <strong>{item}</strong>
+                </span>
+                <span className="talk-topic-check" aria-hidden="true">
+                  <Check />
+                </span>
               </button>
             ))}
           </div>
@@ -1729,38 +1793,40 @@ export function LetsTalkPage() {
               </div>
               <div className="talk-form-grid">
                 <label>
-                  Full name *<input name="name" autoComplete="name" required />
+                  <span>Full name *</span>
+                  <input name="name" autoComplete="name" required />
                 </label>
                 <label>
-                  Organization
+                  <span>Organization</span>
                   <input name="organization" autoComplete="organization" />
                 </label>
                 <label>
-                  Work email *<input name="email" type="email" autoComplete="email" required />
+                  <span>Work email *</span>
+                  <input name="email" type="email" autoComplete="email" required />
                 </label>
                 <label>
-                  Phone number
+                  <span>Phone number</span>
                   <input name="phone" type="tel" autoComplete="tel" />
                 </label>
                 <label>
-                  Country
+                  <span>Country</span>
                   <input name="country" autoComplete="country-name" />
                 </label>
                 <label>
-                  Inquiry type *
+                  <span>Inquiry type *</span>
                   <select
                     name="inquiryType"
                     value={topic}
                     onChange={(event) => setTopic(event.target.value)}
                     required
                   >
-                    {inquiryTopics.map((item) => (
+                    {inquiryTopicMeta.map(({ label: item }) => (
                       <option key={item}>{item}</option>
                     ))}
                   </select>
                 </label>
                 <label>
-                  Project stage
+                  <span>Project stage</span>
                   <select name="projectStage" defaultValue="">
                     <option value="">Select a stage</option>
                     {projectStages.map((item) => (
@@ -1769,7 +1835,7 @@ export function LetsTalkPage() {
                   </select>
                 </label>
                 <label className="talk-message-label">
-                  Message *
+                  <span>Message *</span>
                   <textarea
                     name="message"
                     rows={5}
@@ -1786,10 +1852,11 @@ export function LetsTalkPage() {
                 </span>
               </label>
               <button
-                className="engagement-button engagement-button-green"
+                className="engagement-button engagement-button-green talk-submit-btn"
                 type="submit"
               >
-                Prepare email inquiry <ArrowUpRight />
+                <span>Prepare email inquiry</span>
+                <ArrowUpRight />
               </button>
               <p className="talk-form-disclaimer">
                 Clicking “Prepare email inquiry” will open your default email application with your inquiry details pre-filled. You must click Send in your email application to deliver the message to info@africaclimateactions.com.
@@ -1817,32 +1884,70 @@ export function LetsTalkPage() {
             <aside className="talk-direct-contact">
               <div className="engagement-eyebrow engagement-eyebrow-green">Direct contact</div>
               <h3>Africa Climate Actions PLC</h3>
-              <address>
-                Nefas Silk Lafto Sub City,
-                <br />
-                Woreda 01
-                <br />
-                Addis Ababa, Ethiopia
-              </address>
-              <a href="tel:+251923275050">
-                +251 923 275 050 <ArrowUpRight />
-              </a>
-              <span className="talk-email-label">General inquiries</span>
-              <a href="mailto:info@africaclimateactions.com">
-                info@africaclimateactions.com <ArrowUpRight />
-              </a>
-              <span className="talk-email-label">Leadership — Dr. Biruk Alemu</span>
-              <a href="mailto:biruk@africaclimateactions.com">
-                biruk@africaclimateactions.com <ArrowUpRight />
-              </a>
-              <span className="talk-email-label">Projects</span>
-              <a href="mailto:projects@africaclimateactions.com">
-                projects@africaclimateactions.com <ArrowUpRight />
-              </a>
-              <span className="talk-email-label">Partnerships</span>
-              <a href="mailto:partnerships@africaclimateactions.com">
-                partnerships@africaclimateactions.com <ArrowUpRight />
-              </a>
+              <div className="talk-direct-address">
+                <span className="talk-direct-icon" aria-hidden="true">
+                  <MapPin />
+                </span>
+                <address>
+                  Nefas Silk Lafto Sub City,
+                  <br />
+                  Woreda 01
+                  <br />
+                  Addis Ababa, Ethiopia
+                </address>
+              </div>
+              <div className="talk-direct-list">
+                <a href="tel:+251923275050" className="talk-direct-card">
+                  <span className="talk-direct-icon" aria-hidden="true">
+                    <Phone />
+                  </span>
+                  <span className="talk-direct-meta">
+                    <small>Telephone</small>
+                    <strong>+251 923 275 050</strong>
+                  </span>
+                  <ArrowUpRight className="talk-direct-arrow" />
+                </a>
+                <a href="mailto:info@africaclimateactions.com" className="talk-direct-card">
+                  <span className="talk-direct-icon" aria-hidden="true">
+                    <Mail />
+                  </span>
+                  <span className="talk-direct-meta">
+                    <small>General inquiries</small>
+                    <strong>info@africaclimateactions.com</strong>
+                  </span>
+                  <ArrowUpRight className="talk-direct-arrow" />
+                </a>
+                <a href="mailto:biruk@africaclimateactions.com" className="talk-direct-card">
+                  <span className="talk-direct-icon" aria-hidden="true">
+                    <UserCheck />
+                  </span>
+                  <span className="talk-direct-meta">
+                    <small>Leadership — Dr. Biruk Alemu</small>
+                    <strong>biruk@africaclimateactions.com</strong>
+                  </span>
+                  <ArrowUpRight className="talk-direct-arrow" />
+                </a>
+                <a href="mailto:projects@africaclimateactions.com" className="talk-direct-card">
+                  <span className="talk-direct-icon" aria-hidden="true">
+                    <Briefcase />
+                  </span>
+                  <span className="talk-direct-meta">
+                    <small>Projects</small>
+                    <strong>projects@africaclimateactions.com</strong>
+                  </span>
+                  <ArrowUpRight className="talk-direct-arrow" />
+                </a>
+                <a href="mailto:partnerships@africaclimateactions.com" className="talk-direct-card">
+                  <span className="talk-direct-icon" aria-hidden="true">
+                    <Handshake />
+                  </span>
+                  <span className="talk-direct-meta">
+                    <small>Partnerships</small>
+                    <strong>partnerships@africaclimateactions.com</strong>
+                  </span>
+                  <ArrowUpRight className="talk-direct-arrow" />
+                </a>
+              </div>
               <div className="talk-response">
                 <span>WHAT HAPPENS NEXT?</span>
                 <p>
@@ -1858,17 +1963,35 @@ export function LetsTalkPage() {
           </div>
         </div>
       </section>
-      <section className="engagement-dark talk-invitation">
+      <section className="talk-invitation-band">
         <div className="shell">
-          <div className="engagement-eyebrow">Partnership invitation</div>
-          <h2>Good Climate Solutions Start With Good Conversations.</h2>
-          <p>
-            Businesses, researchers, institutions, project developers, investors, and technology
-            partners are welcome to get in touch.
-          </p>
-          <a className="engagement-button engagement-button-light" href="#contact-form">
-            Send an inquiry <ArrowUpRight />
-          </a>
+          <div className="talk-invitation-card">
+            <img
+              src={media.landscape}
+              alt=""
+              aria-hidden="true"
+              className="talk-invitation-bg"
+              loading="lazy"
+            />
+            <div className="talk-invitation-scrim" aria-hidden="true" />
+            <div className="talk-invitation-content">
+              <div className="engagement-eyebrow talk-hero-eyebrow">
+                <span className="eyebrow-leaf" aria-hidden="true">
+                  <Leaf />
+                </span>
+                <span>Partnership invitation</span>
+              </div>
+              <h2>Good Climate Solutions Start With Good Conversations.</h2>
+              <p>
+                Businesses, researchers, institutions, project developers, investors, and technology
+                partners are welcome to get in touch.
+              </p>
+              <a className="engagement-button engagement-button-light" href="#contact-form">
+                <span>Send an inquiry</span>
+                <ArrowUpRight />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </main>
