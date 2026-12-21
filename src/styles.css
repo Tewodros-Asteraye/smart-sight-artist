@@ -10549,14 +10549,6 @@ body:has(.project-detail-root) .contact-band .cta{
   }
 }
 
-
-
-
-
-
-
-
-
 /* Merged map drawer, loading state & pin spacing styles (origin/main) */
 .project-map-stage{position:relative}
 .project-map-stage.has-selection{display:grid;grid-template-columns:minmax(0,1fr) 345px}
