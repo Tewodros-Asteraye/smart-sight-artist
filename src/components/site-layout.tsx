@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Facebook, Home, Instagram, Linkedin, Mail, MapPin, Menu, Phone, Send, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,35 @@ export function SiteHeader() {
   const [more, setMore] = useState(false);
   const [mobileMore, setMobileMore] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  const closeMobileMenu = () => {
+    setOpen(false);
+    setMobileMore(false);
+  };
+
+  useEffect(() => {
+    setOpen(false);
+    setMobileMore(false);
+    setMore(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setMobileMore(false);
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!more) return;
@@ -106,47 +135,57 @@ export function SiteHeader() {
             className="mobile-toggle"
             aria-label={open ? "Close navigation" : "Open navigation"}
             aria-expanded={open}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              if (open) {
+                closeMobileMenu();
+              } else {
+                setOpen(true);
+              }
+            }}
           >
             {open ? <X /> : <Menu />}
           </Button>
         </div>
       </div>
       {open && (
-        <nav className="mobile-nav" aria-label="Mobile navigation">
-          {navLinks.map(([to, label]) => (
-            <Link key={to} to={to} onClick={() => setOpen(false)}>
-              {label}
+        <>
+          <div
+            className="mobile-nav-backdrop"
+            aria-hidden="true"
+            onClick={closeMobileMenu}
+          />
+          <nav className="mobile-nav" aria-label="Mobile navigation">
+            {navLinks.map(([to, label]) => (
+              <Link key={to} to={to} onClick={closeMobileMenu}>
+                {label}
+              </Link>
+            ))}
+            <button
+              className="mobile-more-trigger"
+              type="button"
+              aria-expanded={mobileMore}
+              onClick={() => setMobileMore((prev) => !prev)}
+            >
+              More <ChevronDown className={mobileMore ? "is-open" : ""} />
+            </button>
+            {mobileMore && (
+              <div className="mobile-more-links">
+                {moreLinks.map(([to, label]) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    onClick={closeMobileMenu}
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <Link to="/contact" onClick={closeMobileMenu}>
+              Let’s Talk
             </Link>
-          ))}
-          <button
-            className="mobile-more-trigger"
-            type="button"
-            aria-expanded={mobileMore}
-            onClick={() => setMobileMore(!mobileMore)}
-          >
-            More <ChevronDown />
-          </button>
-          {mobileMore && (
-            <div className="mobile-more-links">
-              {moreLinks.map(([to, label]) => (
-                <Link
-                  key={to}
-                  to={to}
-                  onClick={() => {
-                    setMobileMore(false);
-                    setOpen(false);
-                  }}
-                >
-                  {label}
-                </Link>
-              ))}
-            </div>
-          )}
-          <Link to="/contact" onClick={() => setOpen(false)}>
-            Let’s Talk
-          </Link>
-        </nav>
+          </nav>
+        </>
       )}
     </header>
   );
