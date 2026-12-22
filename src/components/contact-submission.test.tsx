@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LetsTalkPage } from "./engagement-pages";
 
 vi.mock("@tanstack/react-router", () => ({
@@ -33,48 +33,90 @@ function fillValidInquiry() {
 }
 
 describe("Let’s Talk email inquiry functionality", () => {
-  it("prepares a mailto link addressed to info@africaclimateactions.com with all submitted form fields", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("submits the inquiry to /api/inquiry, shows loading state, clears inputs, and shows success message", async () => {
+    let resolveFetch!: (value: Response) => void;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
     render(<LetsTalkPage />);
     fillValidInquiry();
 
     fireEvent.submit(document.querySelector(".talk-form")!);
 
-    // Confirms status message instructs user to click Send in their email app (does not claim auto-sent)
-    expect(
-      screen.getByText(/Your email draft has been prepared and opened in your email application/i),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Please review the details and click/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Sending inquiry/i })).toBeDisabled();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
 
-    // Check that reopen link contains mailto URI with required fields
-    const reopenLink = screen.getByRole("link", { name: /Click here to open email draft/i });
-    expect(reopenLink).toBeInTheDocument();
-    const href = reopenLink.getAttribute("href") || "";
+    const [url, init] = fetchSpy.mock.calls[0]!;
+    expect(url).toBe("/api/inquiry");
+    expect(init?.method).toBe("POST");
+    const sentBody = JSON.parse(String(init?.body));
+    expect(sentBody).toMatchObject({
+      fullName: "Amina Example",
+      organization: "Climate Systems Ltd",
+      email: "amina@example.org",
+      phone: "+251 900 000 000",
+      country: "Ethiopia",
+      inquiryType: "Climate Project Development",
+      projectStage: "Feasibility Assessment",
+      message: "We are assessing a biogas concept.",
+    });
 
-    expect(href.startsWith("mailto:info@africaclimateactions.com?")).toBe(true);
-    expect(decodeURIComponent(href)).toContain("Climate Project Inquiry: Climate Project Development — Amina Example (Climate Systems Ltd)");
-    expect(decodeURIComponent(href)).toContain("Full Name: Amina Example");
-    expect(decodeURIComponent(href)).toContain("Organization: Climate Systems Ltd");
-    expect(decodeURIComponent(href)).toContain("Work Email: amina@example.org");
-    expect(decodeURIComponent(href)).toContain("Phone Number: +251 900 000 000");
-    expect(decodeURIComponent(href)).toContain("Country: Ethiopia");
-    expect(decodeURIComponent(href)).toContain("Inquiry Type: Climate Project Development");
-    expect(decodeURIComponent(href)).toContain("Project Stage: Feasibility Assessment");
-    expect(decodeURIComponent(href)).toContain("We are assessing a biogas concept.");
+    resolveFetch(
+      new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Thank you\. Your inquiry has been sent to Africa Climate Actions PLC/i),
+      ).toBeInTheDocument();
+    });
+
+    expect((screen.getByLabelText("Full name *") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Work email *") as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText("Message *") as HTMLTextAreaElement).value).toBe("");
+    expect(screen.getByRole("button", { name: /Send inquiry/i })).not.toBeDisabled();
   });
 
-  it("requires consent checkbox before preparing the email inquiry", () => {
+  it("shows an inline error message when /api/inquiry returns an error", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ ok: false, error: "Server busy. Please try again." }), {
+        status: 502,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+
     render(<LetsTalkPage />);
-    // Fill without checking the consent checkbox
+    fillValidInquiry();
+
+    fireEvent.submit(document.querySelector(".talk-form")!);
+
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toHaveTextContent("Server busy. Please try again.");
+    });
+    expect((screen.getByLabelText("Full name *") as HTMLInputElement).value).toBe("Amina Example");
+  });
+
+  it("requires consent checkbox before submitting the inquiry", () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    render(<LetsTalkPage />);
     fireEvent.change(screen.getByLabelText("Full name *"), { target: { value: "Amina Example" } });
     fireEvent.change(screen.getByLabelText("Work email *"), { target: { value: "amina@example.org" } });
     fireEvent.change(screen.getByLabelText("Message *"), { target: { value: "Inquiry text" } });
 
     fireEvent.submit(document.querySelector(".talk-form")!);
 
-    // Should not show prepared status
-    expect(
-      screen.queryByText(/Your email draft has been prepared and opened in your email application/i),
-    ).not.toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("renders all four direct contact email addresses as clickable mailto links", () => {
@@ -83,16 +125,17 @@ describe("Let’s Talk email inquiry functionality", () => {
     const directContactAside = document.querySelector(".talk-direct-contact")!;
     expect(directContactAside).toBeInTheDocument();
 
-    const infoLink = directContactAside.querySelector('a[href="mailto:info@africaclimateactions.com"]');
-    expect(infoLink).toBeInTheDocument();
-
-    const birukLink = directContactAside.querySelector('a[href="mailto:biruk@africaclimateactions.com"]');
-    expect(birukLink).toBeInTheDocument();
-
-    const projectsLink = directContactAside.querySelector('a[href="mailto:projects@africaclimateactions.com"]');
-    expect(projectsLink).toBeInTheDocument();
-
-    const partnershipsLink = directContactAside.querySelector('a[href="mailto:partnerships@africaclimateactions.com"]');
-    expect(partnershipsLink).toBeInTheDocument();
+    expect(
+      directContactAside.querySelector('a[href="mailto:info@africaclimateactions.com"]'),
+    ).toBeInTheDocument();
+    expect(
+      directContactAside.querySelector('a[href="mailto:biruk@africaclimateactions.com"]'),
+    ).toBeInTheDocument();
+    expect(
+      directContactAside.querySelector('a[href="mailto:projects@africaclimateactions.com"]'),
+    ).toBeInTheDocument();
+    expect(
+      directContactAside.querySelector('a[href="mailto:partnerships@africaclimateactions.com"]'),
+    ).toBeInTheDocument();
   });
 });

@@ -1633,10 +1633,12 @@ function buildContactMailto(data: {
 
 export function LetsTalkPage() {
   const [topic, setTopic] = useState("General Inquiry");
-  const [submissionState, setSubmissionState] = useState<"idle" | "prepared">("idle");
-  const [mailtoUrl, setMailtoUrl] = useState<string>("");
+  const [submissionState, setSubmissionState] = useState<"idle" | "sending" | "success" | "error">(
+    "idle",
+  );
+  const [errorMessage, setErrorMessage] = useState<string>("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -1657,37 +1659,59 @@ export function LetsTalkPage() {
       return typeof value === "string" ? value.trim() : "";
     };
 
-    const name = getValue("name");
+    const fullName = getValue("name");
     const email = getValue("email");
     const message = getValue("message");
     const inquiryType = getValue("inquiryType") || topic;
 
-    if (!name || !email || !message) {
+    if (!fullName || !email || !message) {
       form.reportValidity();
       return;
     }
 
-    const uri = buildContactMailto({
-      name,
-      organization: getValue("organization"),
-      email,
-      phone: getValue("phone"),
-      country: getValue("country"),
-      inquiryType,
-      projectStage: getValue("projectStage"),
-      message,
-    });
+    setSubmissionState("sending");
+    setErrorMessage("");
 
-    setMailtoUrl(uri);
-    setSubmissionState("prepared");
+    try {
+      const response = await fetch("/api/inquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          organization: getValue("organization"),
+          email,
+          phone: getValue("phone"),
+          country: getValue("country"),
+          inquiryType,
+          projectStage: getValue("projectStage"),
+          message,
+          selectedTopic: topic,
+          website: getValue("website"),
+        }),
+      });
 
-    if (typeof window !== "undefined") {
-      const link = document.createElement("a");
-      link.href = uri;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      const payload = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !payload?.ok) {
+        setErrorMessage(
+          payload?.error ||
+            "Unable to send your inquiry right now. Please try again or email info@africaclimateactions.com directly.",
+        );
+        setSubmissionState("error");
+        return;
+      }
+
+      form.reset();
+      setTopic("General Inquiry");
+      setSubmissionState("success");
+    } catch {
+      setErrorMessage(
+        "Unable to send your inquiry right now. Please check your connection and try again, or email info@africaclimateactions.com directly.",
+      );
+      setSubmissionState("error");
     }
   };
 
@@ -1854,30 +1878,35 @@ export function LetsTalkPage() {
               <button
                 className="engagement-button engagement-button-green talk-submit-btn"
                 type="submit"
+                disabled={submissionState === "sending"}
               >
-                <span>Prepare email inquiry</span>
+                <span>
+                  {submissionState === "sending" ? "Sending inquiry..." : "Send inquiry"}
+                </span>
                 <ArrowUpRight />
               </button>
               <p className="talk-form-disclaimer">
-                Clicking “Prepare email inquiry” will open your default email application with your inquiry details pre-filled. You must click Send in your email application to deliver the message to info@africaclimateactions.com.
+                Your inquiry will be delivered directly to our team at Africa Climate Actions PLC. We review all messages and typically respond within two business days.
               </p>
-              {submissionState === "prepared" && (
+              {submissionState === "success" && (
                 <div
                   className="talk-form-status is-success"
                   role="status"
                   aria-live="polite"
                 >
                   <p>
-                    Your email draft has been prepared and opened in your email application. Please review the details and click <strong>Send</strong> in your email app.
+                    Thank you. Your inquiry has been sent to Africa Climate Actions PLC. Our team will review your message and respond soon.
                   </p>
-                  {mailtoUrl && (
-                    <p className="talk-form-reopen">
-                      Didn’t open automatically?{" "}
-                      <a href={mailtoUrl} className="text-link">
-                        Click here to open email draft <ArrowUpRight className="w-3.5 h-3.5 inline" />
-                      </a>
-                    </p>
-                  )}
+                </div>
+              )}
+              {submissionState === "error" && (
+                <div
+                  className="talk-form-status is-error"
+                  role="alert"
+                  aria-live="assertive"
+                  style={{ background: "#fdf2f2", borderColor: "#d97770", color: "#9b352e" }}
+                >
+                  <p>{errorMessage}</p>
                 </div>
               )}
             </form>
