@@ -10848,7 +10848,141 @@ section[id]{
   color:inherit;
 }
 @media(prefers-reduced-motion:reduce){
-  .talk-page .talk-form-status{
+  .talk-page .talk-form-status,
+  .talk-success-overlay,
+  .talk-success-modal,
+  .talk-success-badge,
+  .talk-success-check{
     animation:none!important;
+  }
+}
+
+/* Centered Professional Success Popup Modal */
+@keyframes talk-overlay-fade{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes talk-modal-pop{
+  from{opacity:0;transform:translateY(14px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes talk-badge-pop{
+  0%{opacity:0;transform:scale(.6)}
+  65%{opacity:1;transform:scale(1.08)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes talk-ring-pulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(72,168,66,.26)}
+  50%{box-shadow:0 0 0 14px rgba(72,168,66,0)}
+}
+.talk-success-overlay{
+  position:fixed;
+  inset:0;
+  z-index:120;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(4,28,16,.58);
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+  animation:talk-overlay-fade .22s ease-out both;
+}
+.talk-success-modal{
+  position:relative;
+  width:100%;
+  max-width:480px;
+  background:#ffffff;
+  border-radius:24px;
+  padding:42px 34px 34px;
+  text-align:center;
+  border:1px solid rgba(15,122,56,.14);
+  box-shadow:0 28px 70px rgba(4,34,18,.26);
+  animation:talk-modal-pop .28s cubic-bezier(.16,1,.3,1) both;
+}
+.talk-success-close{
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:38px;
+  height:38px;
+  border-radius:9999px;
+  border:1px solid rgba(11,81,56,.14);
+  background:#f4faf5;
+  color:#073F2E;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:background .18s ease,transform .18s ease;
+}
+.talk-success-close:hover{
+  background:#e3f3e6;
+  transform:scale(1.05);
+}
+.talk-success-close svg{
+  width:18px;
+  height:18px;
+}
+.talk-success-badge{
+  width:92px;
+  height:92px;
+  margin:0 auto 22px;
+  border-radius:9999px;
+  background:radial-gradient(circle,rgba(117,201,67,.22) 0%,rgba(236,247,238,.95) 70%);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:talk-badge-pop .42s cubic-bezier(.16,1,.3,1) .08s both,talk-ring-pulse 2.2s ease-in-out .5s infinite;
+}
+.talk-success-circle{
+  width:64px;
+  height:64px;
+  border-radius:9999px;
+  background:#ecfdf0;
+  border:2px solid #48a842;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(21,128,61,.16);
+}
+.talk-success-check{
+  width:36px;
+  height:36px;
+  color:#15803d;
+  stroke-width:2.3;
+}
+.talk-success-modal h2{
+  margin:0 0 12px;
+  font-size:26px;
+  line-height:1.25;
+  color:#073F2E;
+  font-weight:700;
+}
+.talk-success-modal p{
+  margin:0 0 26px;
+  font-size:15px;
+  line-height:1.7;
+  color:#2b4737;
+}
+.talk-success-cta{
+  width:100%;
+  min-height:50px!important;
+  font-size:15px!important;
+  font-weight:700!important;
+  justify-content:center;
+  background:var(--home-grad-brand)!important;
+  box-shadow:0 10px 24px rgba(11,81,56,.24)!important;
+}
+@media(max-width:520px){
+  .talk-success-modal{
+    padding:36px 22px 26px;
+    border-radius:20px;
+  }
+  .talk-success-modal h2{
+    font-size:22px;
+  }
+  .talk-success-modal p{
+    font-size:14px;
   }
 }

@@ -77,16 +77,21 @@ describe("Let’s Talk email inquiry functionality", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Inquiry Sent Successfully")).toBeInTheDocument();
-      expect(
-        screen.getByText(/Thank you\. Your inquiry has been sent to Africa Climate Actions PLC/i),
-      ).toBeInTheDocument();
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveTextContent("Inquiry Sent Successfully!");
+      expect(dialog).toHaveTextContent(
+        "Thank you for contacting Africa Climate Actions PLC. Your message has been successfully received. Our team will review your inquiry and get back to you.",
+      );
     });
 
     expect((screen.getByLabelText("Full name *") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Work email *") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Message *") as HTMLTextAreaElement).value).toBe("");
     expect(screen.getByRole("button", { name: /Send inquiry/i })).not.toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Continue Exploring/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows an inline error message when /api/inquiry returns an error", async () => {

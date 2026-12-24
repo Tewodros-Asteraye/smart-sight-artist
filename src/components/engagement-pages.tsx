@@ -23,6 +23,7 @@ import {
   UserCheck,
   Users,
   Workflow,
+  X,
   Zap,
 } from "lucide-react";
 import { media, mediaAlt } from "@/lib/media";
@@ -1641,12 +1642,32 @@ export function LetsTalkPage() {
   const [errorMessage, setErrorMessage] = useState<string>("");
   const statusRef = useRef<HTMLDivElement>(null);
 
+  const closeSuccessPopup = () => {
+    setSubmissionState("idle");
+  };
+
   useEffect(() => {
-    if (submissionState === "success" || submissionState === "error") {
+    if (submissionState === "error") {
       if (typeof statusRef.current?.scrollIntoView === "function") {
         statusRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
+  }, [submissionState]);
+
+  useEffect(() => {
+    if (submissionState !== "success") return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSubmissionState("idle");
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [submissionState]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -1900,22 +1921,6 @@ export function LetsTalkPage() {
               <p className="talk-form-disclaimer">
                 Your inquiry will be delivered directly to our team at Africa Climate Actions PLC. We review all messages and typically respond within two business days.
               </p>
-              {submissionState === "success" && (
-                <div
-                  ref={statusRef}
-                  className="talk-form-status is-success"
-                  role="status"
-                  aria-live="polite"
-                >
-                  <CheckCircle2 className="talk-status-icon" aria-hidden="true" />
-                  <div className="talk-status-body">
-                    <strong>Inquiry Sent Successfully</strong>
-                    <p>
-                      Thank you. Your inquiry has been sent to Africa Climate Actions PLC. Our team will review your message and respond soon.
-                    </p>
-                  </div>
-                </div>
-              )}
               {submissionState === "error" && (
                 <div
                   ref={statusRef}
@@ -2044,6 +2049,49 @@ export function LetsTalkPage() {
           </div>
         </div>
       </section>
+      {submissionState === "success" && (
+        <div
+          className="talk-success-overlay"
+          role="presentation"
+          onClick={closeSuccessPopup}
+        >
+          <div
+            className="talk-success-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="talk-success-title"
+            aria-describedby="talk-success-desc"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="talk-success-close"
+              aria-label="Close success notification"
+              onClick={closeSuccessPopup}
+            >
+              <X aria-hidden="true" />
+            </button>
+            <div className="talk-success-badge" aria-hidden="true">
+              <div className="talk-success-circle">
+                <CheckCircle2 className="talk-success-check" />
+              </div>
+            </div>
+            <h2 id="talk-success-title">Inquiry Sent Successfully!</h2>
+            <p id="talk-success-desc">
+              Thank you for contacting Africa Climate Actions PLC. Your message has been
+              successfully received. Our team will review your inquiry and get back to you.
+            </p>
+            <button
+              type="button"
+              className="engagement-button engagement-button-green talk-success-cta"
+              onClick={closeSuccessPopup}
+            >
+              <span>Continue Exploring</span>
+              <ArrowRight aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
