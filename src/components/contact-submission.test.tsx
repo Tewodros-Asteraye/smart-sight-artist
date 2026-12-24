@@ -77,6 +77,7 @@ describe("Let’s Talk email inquiry functionality", () => {
     );
 
     await waitFor(() => {
+      expect(screen.getByText("Inquiry Sent Successfully")).toBeInTheDocument();
       expect(
         screen.getByText(/Thank you\. Your inquiry has been sent to Africa Climate Actions PLC/i),
       ).toBeInTheDocument();

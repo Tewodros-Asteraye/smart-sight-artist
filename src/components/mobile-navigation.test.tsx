@@ -150,4 +150,18 @@ describe("SiteHeader mobile navigation", () => {
     ).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe("");
   });
+
+  it("toggles is-scrolled class on SiteHeader when page scrolls", async () => {
+    await renderWithRouter("/");
+    const header = await screen.findByRole("banner");
+    expect(header).not.toHaveClass("is-scrolled");
+
+    Object.defineProperty(window, "scrollY", { value: 60, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(header).toHaveClass("is-scrolled");
+
+    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
+    fireEvent.scroll(window);
+    expect(header).not.toHaveClass("is-scrolled");
+  });
 });

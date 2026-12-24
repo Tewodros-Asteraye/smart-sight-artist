@@ -33,8 +33,18 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [more, setMore] = useState(false);
   const [mobileMore, setMobileMore] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const moreRef = useRef<HTMLDivElement>(null);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const closeMobileMenu = () => {
     setOpen(false);
@@ -83,7 +93,7 @@ export function SiteHeader() {
   }, [more]);
 
   return (
-    <header className="site-header">
+    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="shell header-inner">
         <div className="header-pill">
           <div className="header-brand-slot">

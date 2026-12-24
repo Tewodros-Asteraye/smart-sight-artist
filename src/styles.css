@@ -10721,3 +10721,134 @@ body:has(.project-detail-root) .contact-band .cta{
     backdrop-filter:blur(18px);
   }
 }
+
+/* Sticky Header + Scroll Elevation across all pages & devices */
+.site-header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  transition:background-color .22s ease,box-shadow .22s ease,padding-top .22s ease;
+}
+.site-header.is-scrolled{
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 24px rgba(24,62,50,.08);
+}
+body:has(.home-page) .site-header,
+body:has(.about-page) .site-header,
+body:has(.solutions-page) .site-header,
+body:has(.projects-page-root) .site-header,
+body:has(.dmrv-page) .site-header,
+body:has(.engagement-page) .site-header,
+body:has(.project-detail-root) .site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:50;
+}
+body:has(.home-page) .site-header.is-scrolled,
+body:has(.about-page) .site-header.is-scrolled,
+body:has(.solutions-page) .site-header.is-scrolled,
+body:has(.projects-page-root) .site-header.is-scrolled,
+body:has(.dmrv-page) .site-header.is-scrolled,
+body:has(.engagement-page) .site-header.is-scrolled,
+body:has(.project-detail-root) .site-header.is-scrolled{
+  padding-top:12px;
+  background:transparent;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  box-shadow:none;
+}
+body:has(.home-page) .site-header.is-scrolled .header-pill,
+body:has(.about-page) .site-header.is-scrolled .header-pill,
+body:has(.solutions-page) .site-header.is-scrolled .header-pill,
+body:has(.projects-page-root) .site-header.is-scrolled .header-pill,
+body:has(.dmrv-page) .site-header.is-scrolled .header-pill,
+body:has(.engagement-page) .site-header.is-scrolled .header-pill,
+body:has(.project-detail-root) .site-header.is-scrolled .header-pill{
+  background:rgba(255,255,255,.97);
+  border-color:rgba(15,122,56,.18);
+  box-shadow:0 16px 38px rgba(6,38,20,.16);
+}
+@media(max-width:760px){
+  body:has(.home-page) .site-header.is-scrolled,
+  body:has(.about-page) .site-header.is-scrolled,
+  body:has(.solutions-page) .site-header.is-scrolled,
+  body:has(.projects-page-root) .site-header.is-scrolled,
+  body:has(.dmrv-page) .site-header.is-scrolled,
+  body:has(.engagement-page) .site-header.is-scrolled,
+  body:has(.project-detail-root) .site-header.is-scrolled{
+    padding-top:8px;
+  }
+}
+section[id]{
+  scroll-margin-top:108px;
+}
+
+/* Improved Contact Form Success / Error Notifications */
+@keyframes talk-status-fade{
+  from{
+    opacity:0;
+    transform:translateY(8px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+.talk-page .talk-form-status{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  margin-top:20px;
+  padding:18px 20px;
+  border-radius:14px;
+  animation:talk-status-fade .28s ease-out both;
+  box-shadow:0 10px 26px rgba(7,63,46,.08);
+}
+.talk-page .talk-form-status.is-success{
+  background:#ecf7ee;
+  border:1.5px solid #48a842;
+  color:#073F2E;
+}
+.talk-page .talk-form-status.is-error{
+  background:#fef2f2;
+  border:1.5px solid #e58b86;
+  color:#7f1d1d;
+}
+.talk-status-icon{
+  width:22px;
+  height:22px;
+  flex-shrink:0;
+  margin-top:2px;
+}
+.talk-page .talk-form-status.is-success .talk-status-icon{
+  color:#15803d;
+}
+.talk-page .talk-form-status.is-error .talk-status-icon{
+  color:#b91c1c;
+}
+.talk-status-body{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+}
+.talk-status-body strong{
+  font-size:15px;
+  font-weight:700;
+  line-height:1.35;
+}
+.talk-status-body p{
+  margin:0;
+  font-size:14px;
+  line-height:1.65;
+  color:inherit;
+}
+@media(prefers-reduced-motion:reduce){
+  .talk-page .talk-form-status{
+    animation:none!important;
+  }
+}

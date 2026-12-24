@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
+  AlertCircle,
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Briefcase,
   Check,
+  CheckCircle2,
   ChevronRight,
   CircleDollarSign,
   Compass,
@@ -1637,9 +1639,19 @@ export function LetsTalkPage() {
     "idle",
   );
   const [errorMessage, setErrorMessage] = useState<string>("");
+  const statusRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (submissionState === "success" || submissionState === "error") {
+      if (typeof statusRef.current?.scrollIntoView === "function") {
+        statusRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  }, [submissionState]);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submissionState === "sending") return;
 
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
@@ -1890,23 +1902,32 @@ export function LetsTalkPage() {
               </p>
               {submissionState === "success" && (
                 <div
+                  ref={statusRef}
                   className="talk-form-status is-success"
                   role="status"
                   aria-live="polite"
                 >
-                  <p>
-                    Thank you. Your inquiry has been sent to Africa Climate Actions PLC. Our team will review your message and respond soon.
-                  </p>
+                  <CheckCircle2 className="talk-status-icon" aria-hidden="true" />
+                  <div className="talk-status-body">
+                    <strong>Inquiry Sent Successfully</strong>
+                    <p>
+                      Thank you. Your inquiry has been sent to Africa Climate Actions PLC. Our team will review your message and respond soon.
+                    </p>
+                  </div>
                 </div>
               )}
               {submissionState === "error" && (
                 <div
+                  ref={statusRef}
                   className="talk-form-status is-error"
                   role="alert"
                   aria-live="assertive"
-                  style={{ background: "#fdf2f2", borderColor: "#d97770", color: "#9b352e" }}
                 >
-                  <p>{errorMessage}</p>
+                  <AlertCircle className="talk-status-icon" aria-hidden="true" />
+                  <div className="talk-status-body">
+                    <strong>Unable to Send Inquiry</strong>
+                    <p>{errorMessage}</p>
+                  </div>
                 </div>
               )}
             </form>
